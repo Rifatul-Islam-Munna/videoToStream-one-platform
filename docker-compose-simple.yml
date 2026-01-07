@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    ports:
+      - "9000:9000"  # API port
+      - "9001:9001"  # Console port
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+    networks:
+      - video-network
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+
+  video-streamer:
+    image: rifatulislammunna/video-streamer:latest
+    container_name: video-streamer
+    ports:
+      - "8000:8000"
+    environment:
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+      MINIO_BUCKET: videos
+      MINIO_USE_SSL: "false"
+    depends_on:
+      - minio
+    networks:
+      - video-network
+    restart: unless-stopped
+
+volumes:
+  minio_data:
+
+networks:
+  video-network:
+    driver: bridge

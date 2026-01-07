@@ -1,0 +1,37 @@
+# Quick Start Guide - Video Streaming Service
+# Created by Rifatul Islam
+# Pull and run the videotostream Docker image
+
+services:
+  videotostream:
+    image: rifatulislammunna/videotostream:latest
+    container_name: videotostream-api
+    ports:
+      - "8000:8000"
+    environment:
+      - MINIO_ENDPOINT=host.docker.internal:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - MINIO_BUCKET=videos
+      - MINIO_USE_SSL=false
+    restart: unless-stopped
+    volumes:
+      - ./uploads:/app/uploads
+      - ./processed:/app/processed
+
+  minio:
+    image: minio/minio:latest
+    container_name: videotostream-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+
+volumes:
+  minio_data:
